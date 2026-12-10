@@ -12,8 +12,8 @@ export const GET: RequestHandler = async (event) => {
   const [parts, bikes, candidates, listings] = await Promise.all([
     pb.collection('parts').getFullList({ filter: owner, sort: 'type_id', expand: 'bikes' }),
     pb.collection('bikes').getFullList({ filter: owner, sort: 'name' }),
-    pb.collection('finder_candidates').getFullList({ filter: owner, sort: 'brand,models', requestKey: null }),
-    pb.collection('finder_listings').getFullList({ filter: owner, sort: '-found_on', expand: 'candidate,bike', requestKey: null })
+    pb.collection('finder_candidates').getFullList({ filter: owner, sort: 'brand,models', requestKey: null }).catch(() => []),
+    pb.collection('finder_listings').getFullList({ filter: owner, sort: '-found_on', expand: 'candidate,bike', requestKey: null }).catch(() => [])
   ]);
 
   const zip = await buildExportZip(

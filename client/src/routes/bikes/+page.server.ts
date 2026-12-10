@@ -13,7 +13,7 @@ export const load: PageServerLoad = async (event) => {
         owner: user.id
       }),
       requestKey: null // no SDK auto-cancel inside Promise.all
-    })
+    }).catch(() => ({ totalItems: 0 })) // Finder tables not migrated yet: still show bikes
   ]);
   return { bikes: bikes as unknown as BikeRecord[], finderInPlay: inPlay.totalItems };
 };
