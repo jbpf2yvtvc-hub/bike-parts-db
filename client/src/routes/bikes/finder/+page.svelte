@@ -5,7 +5,7 @@
   import BikesTabs from '$lib/components/finder/BikesTabs.svelte';
   import FinderSubnav from '$lib/components/finder/FinderSubnav.svelte';
   import CandidateCard from '$lib/components/finder/CandidateCard.svelte';
-  import { MATERIALS, EXCEPTION_BRANDS, LATER_MODEL_YEAR } from '$lib/finder-data';
+  import { MATERIALS, TIERS, EXCEPTION_BRANDS, LATER_MODEL_YEAR } from '$lib/finder-data';
 
   let { data, form } = $props();
 
@@ -16,7 +16,7 @@
       .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
       .join('&')
   );
-  const filtered = $derived(!!(data.filters.q || data.filters.material || data.filters.fits || data.filters.starred));
+  const filtered = $derived(!!(data.filters.q || data.filters.material || data.filters.tier || data.filters.starred));
   const selectCls = 'mt-1 block w-full min-h-[44px] rounded-md border border-border bg-surface-2 px-3 py-2';
 </script>
 
@@ -76,13 +76,10 @@
       </select>
     </div>
     <div class="min-w-[9rem] flex-1">
-      <label for="fits" class="block text-sm text-ink-muted">Fits because</label>
-      <select id="fits" name="fits" class={selectCls}>
-        <option value="">Any reason</option>
-        <option value="steel" selected={data.filters.fits === 'steel'}>Steel</option>
-        <option value="brand" selected={data.filters.fits === 'brand'}>Aluminum · Klein/Cannondale/KHS</option>
-        <option value="later" selected={data.filters.fits === 'later'}>Aluminum · later model</option>
-        <option value="no" selected={data.filters.fits === 'no'}>Doesn’t fit</option>
+      <label for="tier" class="block text-sm text-ink-muted">Price tier</label>
+      <select id="tier" name="tier" class={selectCls}>
+        <option value="">Any</option>
+        {#each TIERS as t (t.value)}<option value={t.value} selected={data.filters.tier === t.value}>{t.label}</option>{/each}
       </select>
     </div>
     <div class="min-w-[8rem] flex-1">

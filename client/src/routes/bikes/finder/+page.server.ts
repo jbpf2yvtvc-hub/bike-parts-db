@@ -2,7 +2,6 @@ import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
 import { requireUser } from '$lib/server/auth';
 import { getOwnedCandidate, importStarterCandidates } from '$lib/server/finder';
-import { qualifies } from '$lib/finder-data';
 import type { FinderCandidateRecord } from '$lib/types';
 
 // Bikes › Finder: the user's candidate list. Filters are a GET form (no-JS).
@@ -13,7 +12,7 @@ export const load: PageServerLoad = async (event) => {
   const filters = {
     q: (sp.get('q') ?? '').trim(),
     material: sp.get('material') ?? '',
-    fits: sp.get('fits') ?? '',
+    tier: sp.get('tier') ?? '',
     starred: sp.get('starred') ?? ''
   };
 
@@ -43,10 +42,7 @@ export const load: PageServerLoad = async (event) => {
   const shown = candidates.filter((c) => {
     if (filters.material && c.material !== filters.material) return false;
     if (filters.starred && !c.starred) return false;
-    if (filters.fits) {
-      const kind = qualifies(c).kind;
-      if (filters.fits === 'aluminum' ? kind !== 'brand' && kind !== 'later' : kind !== filters.fits) return false;
-    }
+    if (filters.tier && c.tier !== filters.tier) return false;
     if (q && !`${c.brand} ${c.models} ${c.notes ?? ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
