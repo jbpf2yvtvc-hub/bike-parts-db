@@ -33,7 +33,14 @@ See [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) for the full spec
   left/right levers; drop-bar brifters fill both a shifter and a lever slot.
   - **Part linking** with compatibility pre-filtering; parts installed on the
     bike **auto-link** and auto-check their item.
-- **Search** across parts (keyword + metadata), **CSV export** (parts + bikes).
+- **Bike Finder** (Bikes › Finder): a personal list of bike models worth hunting
+  for (26″, rim brakes, 8+ rear cogs — steel preferred) with one-click eBay /
+  Marketplace / spec searches, plus a log of listings you find (link, price,
+  shipping, status) with an automatic "fits your rules" check. A starter list of
+  40 models can be copied in, and **Bought it — add to my bikes** turns a find
+  into a bike record.
+- **Search** across parts (keyword + metadata), **CSV export** (parts, bikes and
+  Finder data).
 - **Auth**: email/password, password reset, email-OTP MFA-ready, immutable
   username; sessions in an HttpOnly cookie set server-side.
 - **Accessibility**: WCAG 2.2 AA, mobile-first, no-JS-first (JS only enhances);
@@ -82,7 +89,8 @@ npm run dev                          # http://localhost:5173
 ```
 
 On first PocketBase boot the committed migrations in `server/pb_migrations/`
-create the `bikes`, `parts`, and `checklist_progress` collections and extend the
+create the `bikes`, `parts`, `checklist_progress`, `finder_candidates` and
+`finder_listings` collections and extend the
 built-in `users` collection (owner-scoped rules + immutable `username`). Create a
 superuser if you want the admin UI:
 

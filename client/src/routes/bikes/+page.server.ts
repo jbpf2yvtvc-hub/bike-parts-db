@@ -4,8 +4,15 @@ import type { BikeRecord } from '$lib/types';
 
 export const load: PageServerLoad = async (event) => {
   const user = requireUser(event);
-  const bikes = await event.locals.pb
-    .collection('bikes')
-    .getFullList({ filter: `owner = '${user.id}'`, sort: '-is_active,name' });
-  return { bikes: bikes as unknown as BikeRecord[] };
+  const pb = event.locals.pb;
+  const [bikes, inPlay] = await Promise.all([
+    pb.collection('bikes').getFullList({ filter: `owner = '${user.id}'`, sort: '-is_active,name' }),
+    // Finder badge on the tab: listings still being watched/contacted/test-ridden.
+    pb.collection('finder_listings').getList(1, 1, {
+      filter: pb.filter("owner = {:owner} && (status = 'watching' || status = 'contacted' || status = 'test_ride')", {
+        owner: user.id
+      })
+    })
+  ]);
+  return { bikes: bikes as unknown as BikeRecord[], finderInPlay: inPlay.totalItems };
 };

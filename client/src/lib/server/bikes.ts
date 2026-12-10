@@ -31,6 +31,13 @@ export async function deleteBikeDetachingParts(
     // none — fine
   }
 
+  // Finder listings that became this bike keep their history, just unlinked.
+  const listings = await pb.collection('finder_listings').getFullList({
+    filter: pb.filter('owner = {:owner} && bike = {:bike}', { owner: ownerId, bike: bikeId }),
+    fields: 'id'
+  });
+  for (const l of listings) await pb.collection('finder_listings').update(l.id, { bike: '' });
+
   await pb.collection('bikes').delete(bikeId);
   return parts.length;
 }

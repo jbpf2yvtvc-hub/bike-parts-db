@@ -20,6 +20,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: ['g', 'h'], label: 'Home' },
       { keys: ['g', 'p'], label: 'Parts' },
       { keys: ['g', 'b'], label: 'Bikes' },
+      { keys: ['g', 'f'], label: 'Bike finder' },
       { keys: ['g', 's'], label: 'Search' },
       { keys: ['g', 'u'], label: 'Profile' }
     ]
@@ -28,7 +29,8 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     title: 'Create',
     items: [
       { keys: ['c', 'b'], label: 'New bike' },
-      { keys: ['c', 'p'], label: 'New part' }
+      { keys: ['c', 'p'], label: 'New part' },
+      { keys: ['c', 'f'], label: 'Log a bike find' }
     ]
   },
   {
@@ -70,13 +72,15 @@ const GO_TO: Record<string, string> = {
   h: '/',
   p: '/parts',
   b: '/bikes',
+  f: '/bikes/finder',
   s: '/search',
   u: '/profile'
 };
 
 const CREATE: Record<string, string> = {
   b: '/bikes/new',
-  p: '/parts/new'
+  p: '/parts/new',
+  f: '/bikes/finder/finds/new'
 };
 
 const PREFIX_TIMEOUT_MS = 1000;
@@ -106,7 +110,8 @@ export function createShortcutHandler(ctx: ShortcutContext) {
 
   function detailId(path: string, collection: 'bikes' | 'parts'): string | null {
     const m = path.match(new RegExp(`^/${collection}/([^/]+)$`));
-    if (!m || m[1] === 'new') return null;
+    // `new` and `finder` are pages of their own, not bike/part ids.
+    if (!m || m[1] === 'new' || m[1] === 'finder') return null;
     return m[1];
   }
 
