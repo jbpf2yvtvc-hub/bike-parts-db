@@ -188,6 +188,40 @@ The full set of part-type schema files to create is listed in §5.4.
 | `checked_items` | json | Array of stable item keys (see §9.2) |
 | `part_links` | json | Map of item key → part ID |
 
+#### `finder_candidates` (Bike Finder, §13)
+
+| Field | Type | Notes |
+|---|---|---|
+| `owner` | relation → users | Required |
+| `brand` | text | Required |
+| `models` | text | Required; comma-separated model names — each gets its own search link |
+| `years` | text | Free text, e.g. `1993–1997` (first year drives the "later model" rule) |
+| `material` | select | `steel`, `aluminum`, `titanium`, `carbon`, `other` |
+| `tier` | select | `entry`, `mid`, `high` |
+| `notes` | text | |
+| `starred` | bool | Shortlist |
+| `starter_key` | text | Set on rows copied from the starter list, so re-importing never duplicates |
+
+#### `finder_listings` (Bike Finder, §13)
+
+| Field | Type | Notes |
+|---|---|---|
+| `owner` | relation → users | Required |
+| `candidate` | relation → finder_candidates | Optional; ownership checked in app code; cleared (not cascaded) when the candidate is deleted |
+| `bike` | relation → bikes | Set by "Bought it — add to my bikes"; cleared when that bike is deleted |
+| `url` | text | Rendered as a link only if it starts with `http(s)://` |
+| `brand` · `model` · `year` · `frame_size` | text / number | `brand` required |
+| `material` | select | As above |
+| `rear_speeds` | number | Rear cogs |
+| `brakes` | select | `v-brake`, `cantilever`, `u-brake`, `disc` |
+| `wheel_size` | select | `26`, `27.5`, `29`, `other` |
+| `price` · `shipping` | number | |
+| `site` · `location` | text | |
+| `condition` | select | `excellent`, `good`, `fair`, `project` |
+| `status` | select | `watching`, `contacted`, `test_ride`, `bought`, `passed`, `gone` (required) |
+| `found_on` | date | |
+| `notes` | text | |
+
 All collections enforce owner-scoped read/write rules so a user can only ever access their own records.
 
 ### 5.3 Relationships
@@ -610,6 +644,17 @@ These changes were made after the initial v1.0 build and are live. Where they di
 - **Brakes overhaul.** Brake type moved off the configurator onto the **fork** (`brake_mount`, front) and **frame** (`brake_mount`, rear), with bidirectional fork↔caliper / frame↔caliper compatibility derived in `buildChecklistContext`. Calipers split into front/rear; brake levers split into left/right. **Brifters** (`drop-bar brifter` shifters) fill both a shifter slot and a brake-lever slot via `matchItemsForPart` (now returns all matching slots); an explicit link overrides an auto-fill for a slot (precedence is now **explicit-then-implied**). New `removeFromBike` action; new `brake-compatibility.ts` helper. (Item keys `brakes::caliper-*`/`lever-*` changed — resets prior brake progress.)
 - **Configurator persistence fix.** The config save now uses an absolute URL (`/bikes/<id>/checklist/config`); the previous relative URL resolved to the wrong path and silently dropped config changes.
 - **Linking assigns to the bike + switch-on-conflict.** *Link* in the picker now puts the part on the current bike (consuming a unit). When a part is fully assigned to other bikes, the picker shows **Switch to this bike**, which confirms via a dialog (no-JS: a confirm page) and then moves one unit from a prior bike to this one — and if the part is on several other bikes, the dialog lets you choose which one it comes off. The **[+ Add a new part]** / **[Show all parts anyway]** actions moved to an always-visible toolbar, so adding a part is possible even when every listed part is already in use.
+
+### Bike Finder
+
+- **New module under Bikes** (`/bikes/finder`), reached by a *My bikes / Finder* tab row on the Bikes pages — not a sixth primary-nav item, which §4 caps at five. Shortcuts: `g f` (Finder), `c f` (log a find).
+- **Candidates** (`finder_candidates`, §5.2): the user's editable list of brand/model lines. An empty list offers **Add the starter list** (40 lines in `client/src/lib/finder-data.ts`, keyed by a stable `starter_key`, so re-running it only adds missing rows). Each card shows why it qualifies, a star (shortlist) toggle, and search links: eBay uses its `(a,b,c)` either/or syntax so one link covers every model; Marketplace has no OR search, so it gets one link per model; spec look-ups go to Bikepedia / Bicycle Blue Book through a Google site search. GET-form filters: text, frame material, price tier, starred.
+- **My finds** (`finder_listings`): listings with link, price + shipping, status and notes. A **rule check** (8+ rear cogs, rim brakes, 26″, steel — or aluminum from Klein/Cannondale/KHS or 1998+) is computed by `ruleCheck()` in `finder-data.ts`, so the badges and the "fit all your rules" count agree and work with no JS; with JS the add/edit form updates the check live. Default view is "in play" (watching / contacted / test ride); totals and lowest-total stats.
+- **Bought it — add to my bikes** creates a `bikes` record from a listing (name, make, model, year; size, link and notes go into the bike's notes), marks the listing bought and links it.
+- **Deletes** follow §6.4: confirm page with no JS, alertdialog with JS. Deleting a candidate unlinks its finds; deleting a bike unlinks any find it came from; deleting a find never touches the bike.
+- **Status and rule badges** use icon + text + colour (existing disposition tokens), never colour alone.
+- **CSV export** adds `finder-candidates.csv` and `finder-finds.csv` to the zip.
+- Migration: `server/pb_migrations/1700000009_create_finder.js`. Update rules also refuse changing `owner`.
 
 ### Look & feel
 

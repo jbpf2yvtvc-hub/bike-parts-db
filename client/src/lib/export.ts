@@ -1,9 +1,10 @@
 /**
  * CSV export (§6.3). Flattens the `attributes` JSON to columns with a built-in
- * RFC-4180 CSV serializer and bundles parts.csv + bikes.csv into a single zip
+ * RFC-4180 CSV serializer and bundles parts.csv + bikes.csv (plus the Bike
+ * Finder's finder-candidates.csv + finder-finds.csv) into a single zip
  * (STORE method, no third-party libraries), server-side.
  */
-import type { BikeRecord, PartRecord } from './types';
+import type { BikeRecord, FinderCandidateRecord, FinderListingRecord, PartRecord } from './types';
 import { getLabel } from './schema-utils';
 
 function flattenParts(parts: PartRecord[]): Record<string, unknown>[] {
@@ -41,6 +42,48 @@ function flattenBikes(bikes: BikeRecord[]): Record<string, unknown>[] {
     notes: b.notes ?? '',
     created: b.created ?? '',
     updated: b.updated ?? ''
+  }));
+}
+
+function flattenCandidates(rows: FinderCandidateRecord[]): Record<string, unknown>[] {
+  return rows.map((c) => ({
+    id: c.id,
+    brand: c.brand,
+    models: c.models,
+    years: c.years ?? '',
+    material: c.material ?? '',
+    tier: c.tier ?? '',
+    starred: c.starred ? 'yes' : 'no',
+    notes: c.notes ?? '',
+    created: c.created ?? '',
+    updated: c.updated ?? ''
+  }));
+}
+
+function flattenListings(rows: FinderListingRecord[]): Record<string, unknown>[] {
+  return rows.map((l) => ({
+    id: l.id,
+    status: l.status,
+    brand: l.brand,
+    model: l.model ?? '',
+    year: l.year ?? '',
+    frame_size: l.frame_size ?? '',
+    material: l.material ?? '',
+    rear_speeds: l.rear_speeds ?? '',
+    brakes: l.brakes ?? '',
+    wheel_size: l.wheel_size ?? '',
+    price: l.price ?? '',
+    shipping: l.shipping ?? '',
+    site: l.site ?? '',
+    location: l.location ?? '',
+    condition: l.condition ?? '',
+    url: l.url ?? '',
+    candidate: l.expand?.candidate ? `${l.expand.candidate.brand} · ${l.expand.candidate.models}` : '',
+    bike: l.expand?.bike?.name ?? '',
+    found_on: l.found_on ? l.found_on.slice(0, 10) : '',
+    notes: l.notes ?? '',
+    created: l.created ?? '',
+    updated: l.updated ?? ''
   }));
 }
 
@@ -195,10 +238,19 @@ function buildZip(files: { name: string; data: Uint8Array }[]): Uint8Array {
 }
 
 /** Build the export zip as a Uint8Array suitable for a streamed response. */
-export function buildExportZip(parts: PartRecord[], bikes: BikeRecord[]): Uint8Array {
+export function buildExportZip(
+  parts: PartRecord[],
+  bikes: BikeRecord[],
+  finder: { candidates: FinderCandidateRecord[]; listings: FinderListingRecord[] } = {
+    candidates: [],
+    listings: []
+  }
+): Uint8Array {
   const encoder = new TextEncoder();
   return buildZip([
     { name: 'parts.csv', data: encoder.encode(toCsv(flattenParts(parts))) },
-    { name: 'bikes.csv', data: encoder.encode(toCsv(flattenBikes(bikes))) }
+    { name: 'bikes.csv', data: encoder.encode(toCsv(flattenBikes(bikes))) },
+    { name: 'finder-candidates.csv', data: encoder.encode(toCsv(flattenCandidates(finder.candidates))) },
+    { name: 'finder-finds.csv', data: encoder.encode(toCsv(flattenListings(finder.listings))) }
   ]);
 }

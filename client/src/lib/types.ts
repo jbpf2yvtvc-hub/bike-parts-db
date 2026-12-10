@@ -44,6 +44,58 @@ export interface BikeRecord {
   updated?: string;
 }
 
+// ---- Bike Finder (§13) ----------------------------------------------------
+
+export type FinderMaterial = 'steel' | 'aluminum' | 'titanium' | 'carbon' | 'other';
+export type FinderTier = 'entry' | 'mid' | 'high';
+export type FinderBrakes = 'v-brake' | 'cantilever' | 'u-brake' | 'disc';
+export type FinderWheel = '26' | '27.5' | '29' | 'other';
+export type FinderCondition = 'excellent' | 'good' | 'fair' | 'project';
+export type FinderStatus = 'watching' | 'contacted' | 'test_ride' | 'bought' | 'passed' | 'gone';
+
+export interface FinderCandidateRecord {
+  id: string;
+  owner: string;
+  brand: string;
+  /** Comma-separated model names, e.g. "Apex, Axis, Ascent EX". */
+  models: string;
+  years?: string;
+  material?: FinderMaterial | '';
+  tier?: FinderTier | '';
+  notes?: string;
+  starred?: boolean;
+  starter_key?: string;
+  created?: string;
+  updated?: string;
+}
+
+export interface FinderListingRecord {
+  id: string;
+  owner: string;
+  candidate?: string;
+  bike?: string;
+  url?: string;
+  brand: string;
+  model?: string;
+  year?: number | null;
+  frame_size?: string;
+  material?: FinderMaterial | '';
+  rear_speeds?: number | null;
+  brakes?: FinderBrakes | '';
+  wheel_size?: FinderWheel | '';
+  price?: number | null;
+  shipping?: number | null;
+  site?: string;
+  location?: string;
+  condition?: FinderCondition | '';
+  status: FinderStatus;
+  found_on?: string;
+  notes?: string;
+  created?: string;
+  updated?: string;
+  expand?: { candidate?: FinderCandidateRecord; bike?: BikeRecord };
+}
+
 export interface ChecklistProgressRecord {
   id: string;
   bike: string;
