@@ -17,18 +17,23 @@ export const load: PageServerLoad = async (event) => {
     starred: sp.get('starred') ?? ''
   };
 
+  // requestKey: null — the PocketBase SDK otherwise auto-cancels a request
+  // when another one to the same collection starts, which breaks Promise.all.
   const [all, findsTotal, inPlay] = await Promise.all([
     pb.collection('finder_candidates').getFullList({
       filter: pb.filter('owner = {:owner}', { owner: user.id }),
-      sort: '-starred,brand,models'
+      sort: '-starred,brand,models',
+      requestKey: null
     }),
     pb.collection('finder_listings').getList(1, 1, {
-      filter: pb.filter('owner = {:owner}', { owner: user.id })
+      filter: pb.filter('owner = {:owner}', { owner: user.id }),
+      requestKey: null
     }),
     pb.collection('finder_listings').getList(1, 1, {
       filter: pb.filter("owner = {:owner} && (status = 'watching' || status = 'contacted' || status = 'test_ride')", {
         owner: user.id
-      })
+      }),
+      requestKey: null
     })
   ]);
   const candidates = all as unknown as FinderCandidateRecord[];

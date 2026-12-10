@@ -15,9 +15,10 @@ export const load: PageServerLoad = async (event) => {
   const [rows, candidatesTotal] = await Promise.all([
     pb.collection('finder_listings').getFullList({
       filter: pb.filter('owner = {:owner}', { owner: user.id }),
-      sort: '-found_on,-created'
+      sort: '-found_on,-created',
+      requestKey: null // no SDK auto-cancel inside Promise.all
     }),
-    pb.collection('finder_candidates').getList(1, 1, { filter: pb.filter('owner = {:owner}', { owner: user.id }) })
+    pb.collection('finder_candidates').getList(1, 1, { filter: pb.filter('owner = {:owner}', { owner: user.id }), requestKey: null })
   ]);
   const all = rows as unknown as FinderListingRecord[];
 
